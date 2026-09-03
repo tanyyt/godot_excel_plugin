@@ -1,0 +1,38 @@
+﻿# ================================================
+# .gitignore - traditional .NET / MSBuild items
+# ================================================
+
+# Build output directories
+bin/
+obj/
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+artifacts/
+
+# NuGet / package restore
+packages/
+*.nupkg
+*.snupkg
+project.lock.json
+project.fragment.lock.json
+
+# Test results
+TestResults/
+*.trx
+
+# MSBuild / dotnet logs
+*.binlog
+
+# User-specific / Visual Studio files for .NET development
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.csproj.user
+
+.idea/

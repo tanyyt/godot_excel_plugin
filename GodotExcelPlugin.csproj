@@ -1,0 +1,19 @@
+﻿<Project Sdk="Godot.NET.Sdk/4.7.1">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <!--
+        输出目录（bin/obj/.godot）已通过 Directory.Build.props 统一重定向到 atrifacts 文件夹。
+        之所以不直接写在这里，是因为 NuGet 的 obj 路径必须在 Microsoft.Common.props 导入前设置，
+        写在 csproj 正文会被 MSBuild 拒绝（MSB3540）。
+    -->
+
+    <ItemGroup Condition="'$(Configuration)' == 'Debug'">
+        <PackageReference Include="ExcelDataReader" Version="3.9.0" />
+    </ItemGroup>
+
+</Project>

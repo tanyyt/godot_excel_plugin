@@ -1,0 +1,16 @@
+<Project>
+
+    <!--
+    Godot.NET.Sdk 默认会把编译输出写到项目根目录的 .godot\mono\temp\bin 和 obj 下。
+    这里统一重定向到 atrifacts 文件夹，保持源码根目录干净。
+    注意：这些属性必须在 Microsoft.Common.props 导入之前生效（Directory.Build.props 会自动提前加载），
+    所以不能把它们写在 csproj 正文里，否则 NuGet 会报 MSB3540。
+    -->
+    <PropertyGroup>
+        <BaseOutputPath>atrifacts\.godot\mono\temp\bin\</BaseOutputPath>
+        <OutputPath>atrifacts\.godot\mono\temp\bin\$(Configuration)\</OutputPath>
+        <BaseIntermediateOutputPath>atrifacts\.godot\mono\temp\obj\</BaseIntermediateOutputPath>
+        <IntermediateOutputPath>atrifacts\.godot\mono\temp\obj\$(Configuration)\</IntermediateOutputPath>
+    </PropertyGroup>
+
+</Project>
