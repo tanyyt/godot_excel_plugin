@@ -72,7 +72,7 @@ Godot 会把主项目目录下（包括 `addons/`）的所有 `.cs` 文件编译
 
 导入规则由 [ExcelImportPlugin.cs](ExcelImportPlugin.cs) 定义，要点如下：
 
-- 每个工作表（sheet）会独立成为一张表，sheet 名就是运行时读取数据的 key；
+- 每个工作表（sheet）会独立成为一张表，sheet 名就是运行时读取数据的 key；名为 `_links` 的工作表是跨表跳转辅助表，会被跳过；
 - **第 1 行**：列名（字段名），必须是文本单元格；列名为空或被合并的列会被忽略；
 - **第 2 行**：列类型，填写 `Variant.Type` 的枚举名（区分大小写，例如 `Int`、`String` 而不是 `int`）；
 - **第 3 行起**：数据行；

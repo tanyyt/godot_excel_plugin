@@ -35,6 +35,11 @@ internal sealed partial class ExcelImportPlugin : EditorImportPlugin
     /// </summary>
     private const char KeyValuePairSplit = ';';
 
+    /// <summary>
+    /// 跨表跳转辅助工作表的名字，里面没有配置数据，不参与导入
+    /// </summary>
+    private const string LinksSheetName = "_links";
+
     public override string _GetImporterName() => "excel.importer";
 
     public override string _GetVisibleName() => "GodotExcel";
@@ -74,6 +79,12 @@ internal sealed partial class ExcelImportPlugin : EditorImportPlugin
         do
         {
             var sheetName = reader.Name;
+            // 跨表跳转的辅助表不是配置表，跳过读取
+            if (sheetName == LinksSheetName)
+            {
+                continue;
+            }
+
             var sheetArray = new Array<Godot.Collections.Dictionary<string, Variant>>();
             // 第一行是用来标识名字的
             reader.Read();
