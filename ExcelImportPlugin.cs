@@ -1,4 +1,4 @@
-﻿#if TOOLS
+#if TOOLS
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
@@ -336,7 +336,7 @@ internal sealed partial class ExcelImportPlugin : EditorImportPlugin
             return false;
         }
 
-        var parameters = new object[] { str, null };
+        var parameters = new object?[] { str, null };
         var ret = (bool)tryParseMethod.Invoke(null, parameters)!;
         // out参数
         result = parameters[1];
@@ -514,7 +514,7 @@ internal sealed partial class ExcelImportPlugin : EditorImportPlugin
                 result = quaternion;
                 return true;
             case Variant.Type.PackedByteArray:
-                if (!TryConvertTo(str, out byte[] byteArray))
+                if (!TryConvertTo(str, out byte[]? byteArray))
                 {
                     GD.PushWarning($"Convert Failed! type:{type} content{str}");
                     result = null;
@@ -524,7 +524,7 @@ internal sealed partial class ExcelImportPlugin : EditorImportPlugin
                 result = byteArray;
                 return true;
             case Variant.Type.PackedInt32Array:
-                if (!TryConvertTo(str, out int[] intArray))
+                if (!TryConvertTo(str, out int[]? intArray))
                 {
                     GD.PushWarning($"Convert Failed! type:{type} content{str}");
                     result = null;
@@ -534,7 +534,7 @@ internal sealed partial class ExcelImportPlugin : EditorImportPlugin
                 result = intArray;
                 return true;
             case Variant.Type.PackedInt64Array:
-                if (!TryConvertTo(str, out long[] longArray))
+                if (!TryConvertTo(str, out long[]? longArray))
                 {
                     GD.PushWarning($"Convert Failed! type:{type} content{str}");
                     result = null;
@@ -544,7 +544,7 @@ internal sealed partial class ExcelImportPlugin : EditorImportPlugin
                 result = longArray;
                 return true;
             case Variant.Type.PackedFloat32Array:
-                if (!TryConvertTo(str, out float[] floatArray))
+                if (!TryConvertTo(str, out float[]? floatArray))
                 {
                     GD.PushWarning($"Convert Failed! type:{type} content{str}");
                     result = null;
@@ -554,7 +554,7 @@ internal sealed partial class ExcelImportPlugin : EditorImportPlugin
                 result = floatArray;
                 return true;
             case Variant.Type.PackedFloat64Array:
-                if (!TryConvertTo(str, out double[] doubleArray))
+                if (!TryConvertTo(str, out double[]? doubleArray))
                 {
                     GD.PushWarning($"Convert Failed! type:{type} content{str}");
                     result = null;
@@ -564,7 +564,7 @@ internal sealed partial class ExcelImportPlugin : EditorImportPlugin
                 result = doubleArray;
                 return true;
             case Variant.Type.PackedStringArray:
-                if (!TryConvertTo(str, out string[] stringArray))
+                if (!TryConvertTo(str, out string[]? stringArray))
                 {
                     GD.PushWarning($"Convert Failed! type:{type} content{str}");
                     result = null;
@@ -574,7 +574,7 @@ internal sealed partial class ExcelImportPlugin : EditorImportPlugin
                 result = stringArray;
                 return true;
             case Variant.Type.PackedVector2Array:
-                if (!TryConvertTo(str, out Vector2[] vector2Array))
+                if (!TryConvertTo(str, out Vector2[]? vector2Array))
                 {
                     GD.PushWarning($"Convert Failed! type:{type} content{str}");
                     result = null;
@@ -584,7 +584,7 @@ internal sealed partial class ExcelImportPlugin : EditorImportPlugin
                 result = vector2Array;
                 return true;
             case Variant.Type.PackedVector3Array:
-                if (!TryConvertTo(str, out Vector3[] vector3Array))
+                if (!TryConvertTo(str, out Vector3[]? vector3Array))
                 {
                     GD.PushWarning($"Convert Failed! type:{type} content{str}");
                     result = null;
@@ -594,7 +594,7 @@ internal sealed partial class ExcelImportPlugin : EditorImportPlugin
                 result = vector3Array;
                 return true;
             case Variant.Type.PackedColorArray:
-                if (!TryConvertTo(str, out Color[] colorArray))
+                if (!TryConvertTo(str, out Color[]? colorArray))
                 {
                     GD.PushWarning($"Convert Failed! type:{type} content{str}");
                     result = null;
@@ -604,7 +604,7 @@ internal sealed partial class ExcelImportPlugin : EditorImportPlugin
                 result = colorArray;
                 return true;
             case Variant.Type.PackedVector4Array:
-                if (!TryConvertTo(str, out Vector4[] vector4Array))
+                if (!TryConvertTo(str, out Vector4[]? vector4Array))
                 {
                     GD.PushWarning($"Convert Failed! type:{type} content{str}");
                     result = null;
@@ -638,9 +638,20 @@ internal sealed partial class ExcelImportPlugin : EditorImportPlugin
         Justification = "<Pending>")]
     private object ArrayEmpty(Type type)
     {
-        var methodInfo = typeof(Array).GetMethod(nameof(Array.Empty), BindingFlags.Public | BindingFlags.Static)
-            .MakeGenericMethod(type);
-        return methodInfo.Invoke(null, null);
+        var genericMethodInfo = typeof(Array).GetMethod(nameof(Array.Empty), BindingFlags.Public | BindingFlags.Static);
+        if (null == genericMethodInfo)
+        {
+            throw new NotSupportedException($"Generic Method {nameof(Array.Empty)} could not be found!");
+        }
+
+        var methodInfo = genericMethodInfo.MakeGenericMethod(type);
+        var ret = methodInfo.Invoke(null, null);
+        if (null == ret)
+        {
+            throw new NotSupportedException("Method return a null result!");
+        }
+
+        return ret;
     }
 
     [UnconditionalSuppressMessage("AOT",
@@ -668,6 +679,11 @@ internal sealed partial class ExcelImportPlugin : EditorImportPlugin
         if (targetType.IsArray)
         {
             var elementType = targetType.GetElementType();
+            if (null == elementType)
+            {
+                throw new NotSupportedException($"{targetType} could not find elementType!");
+            }
+
             if (string.IsNullOrEmpty(str))
             {
                 result = ArrayEmpty(elementType);
