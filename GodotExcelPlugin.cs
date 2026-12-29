@@ -1,4 +1,5 @@
 #if TOOLS
+using System.Text;
 using Godot;
 
 namespace GodotExcelPlugin;
@@ -14,6 +15,7 @@ internal sealed partial class GodotExcelPlugin : EditorPlugin
     public override void _EnterTree()
     {
         base._EnterTree();
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
         _excelImportPlugin = new ExcelImportPlugin();
         AddImportPlugin(_excelImportPlugin);
     }
